@@ -392,7 +392,6 @@ jobs:
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
-                      // 常驻同步通知：负责在小米桌面精准显示待办数字角标
                       NotificationChannel serviceCh = new NotificationChannel(
                               CHANNEL_SERVICE,
                               "后台同步与角标计数",
@@ -401,7 +400,6 @@ jobs:
                       serviceCh.setShowBadge(true);
                       nm.createNotificationChannel(serviceCh);
 
-                      // 新任务弹窗提醒：悬浮横幅 + 响铃 + 震动
                       NotificationChannel alertCh = new NotificationChannel(
                               CHANNEL_ALERT,
                               "新任务与完成提醒",
@@ -422,7 +420,6 @@ jobs:
                   );
               }
 
-              // 小米 MIUI / 澎湃 OS 专属桌面角标数字接口
               private void applyMiuiBadge(Notification notification, int count) {
                   try {
                       Field field = notification.getClass().getDeclaredField("extraNotification");
@@ -458,7 +455,6 @@ jobs:
                           .setAutoCancel(true)
                           .setContentIntent(getOpenAppIntent())
                           .build();
-                  // 设为 0 避免与常驻通知叠加导致小米角标数字翻倍
                   applyMiuiBadge(notif, 0);
                   nm.notify(alertIdCounter++, notif);
               }
@@ -514,7 +510,6 @@ jobs:
                           if (!done) pendingCount++;
                       }
 
-                      // 实时刷新小米桌面红点数字 + 状态栏待办数量
                       NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
                       String statusText = pendingCount > 0
                               ? ("当前还有 " + pendingCount + " 个待办任务")
@@ -528,7 +523,6 @@ jobs:
                           return;
                       }
 
-                      // 对比变化，触发小米顶部悬浮弹窗 + 响铃震动
                       for (Map.Entry<String, Boolean> entry : currentDoneMap.entrySet()) {
                           String k = entry.getKey();
                           boolean nowDone = entry.getValue();
@@ -613,43 +607,7 @@ jobs:
 
       - name: Prepare Butterfly App Icon
         run: |
-          python3 - << 'PYEOF'
-          import os, re, base64, shutil
-
-          target = "android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
-
-          for name in ["icon.png", "butterfly.png", "logo.png", "apple-touch-icon.png", "favicon.png"]:
-              if os.path.exists(name):
-                  shutil.copy(name, target)
-                  print("Copied existing icon:", name)
-                  raise SystemExit(0)
-
-          if os.path.exists("index.html"):
-              html = open("index.html", "r", encoding="utf-8", errors="ignore").read()
-              m = re.search(r'data:image/png;base64,([A-Za-z0-9+/=]+)', html)
-              if m:
-                  with open(target, "wb") as f:
-                      f.write(base64.b64decode(m.group(1)))
-                  print("Extracted PNG icon from index.html")
-                  raise SystemExit(0)
-
-          print("NO_ICON_FOUND")
-          PYEOF
-
-          if [ ! -f android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png ]; then
-            pip install -q pillow
-            python3 - << 'PYEOF'
-            from PIL import Image, ImageDraw
-            img = Image.new("RGBA", (512, 512), (42, 31, 68, 255))
-            d = ImageDraw.Draw(img)
-            d.ellipse([90, 120, 260, 300], fill=(195, 130, 255, 255))
-            d.ellipse([252, 120, 422, 300], fill=(195, 130, 255, 255))
-            d.ellipse([125, 240, 255, 395], fill=(245, 110, 180, 255))
-            d.ellipse([257, 240, 387, 395], fill=(245, 110, 180, 255))
-            d.rounded_rectangle([244, 150, 268, 370], radius=12, fill=(255, 240, 255, 255))
-            img.save("android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
-            PYEOF
-          fi
+          cp icon.png android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
 
       - name: Build Debug APK
         working-directory: android-app
