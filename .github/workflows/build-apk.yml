@@ -1,0 +1,319 @@
+name: 一键生成小雷安卓版 LEI SPARK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. 拉取仓库文件与蝴蝶图标
+        uses: actions/checkout@v4
+
+      - name: 2. 配置 Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 3. 配置 Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: 4. 自动识别网址与图标并生成安卓工程
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          REPO="${{ github.event.repository.name }}"
+          if [ "$REPO" = "${OWNER}.github.io" ]; then
+            SITE_URL="https://${OWNER}.github.io/"
+          else
+            SITE_URL="https://${OWNER}.github.io/${REPO}/"
+          fi
+          echo "自动识别到网址: $SITE_URL"
+
+          mkdir -p android_build/app/src/main/java/com/leispark/app
+          mkdir -p android_build/app/src/main/res/drawable
+
+          # 自动查找蝴蝶图标并转为标准 PNG，防止 JPG 改后缀导致编译报错
+          FOUND_ICON=""
+          if [ -f "icon.png" ]; then
+            FOUND_ICON="icon.png"
+          else
+            FOUND_ICON=$(find . -maxdepth 2 \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | head -n 1)
+          fi
+
+          if [ -n "$FOUND_ICON" ]; then
+            if command -v convert >/dev/null 2>&1; then
+              convert "$FOUND_ICON" -resize 512x512! PNG32:android_build/app/src/main/res/drawable/ic_launcher.png
+            else
+              cp "$FOUND_ICON" android_build/app/src/main/res/drawable/ic_launcher.png
+            fi
+          else
+            convert -size 512x512 gradient:#ff5e8e-#9b5cff PNG32:android_build/app/src/main/res/drawable/ic_launcher.png
+          fi
+
+          cat << 'EOF' > android_build/settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "LeiSpark"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > android_build/build.gradle
+          plugins {
+              id 'com.android.application' version '8.3.2' apply false
+          }
+          EOF
+
+          cat << 'EOF' > android_build/app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.leispark.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.leispark.app"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.core:core:1.12.0'
+          }
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+              <application
+                  android:label="LEI SPARK"
+                  android:icon="@drawable/ic_launcher"
+                  android:roundIcon="@drawable/ic_launcher"
+                  android:usesCleartextTraffic="true"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:launchMode="singleTop"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <service
+                      android:name=".KeepAliveService"
+                      android:exported="false"
+                      android:foregroundServiceType="dataSync" />
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/java/com/leispark/app/KeepAliveService.java
+          package com.leispark.app;
+
+          import android.app.*;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.IBinder;
+          import androidx.core.app.NotificationCompat;
+
+          public class KeepAliveService extends Service {
+              private static final String CHANNEL_ID = "lei_keepalive";
+
+              @Override
+              public void onCreate() {
+                  super.onCreate();
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                          CHANNEL_ID, "后台消息守护", NotificationManager.IMPORTANCE_MIN
+                      );
+                      ch.setShowBadge(false);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
+                  }
+              }
+
+              @Override
+              public int onStartCommand(Intent intent, int flags, int startId) {
+                  Intent openIntent = new Intent(this, MainActivity.class);
+                  PendingIntent pi = PendingIntent.getActivity(
+                      this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+                  );
+                  Notification n = new NotificationCompat.Builder(this, CHANNEL_ID)
+                      .setContentTitle("LEI SPARK")
+                      .setContentText("专属通道守护中 🦋")
+                      .setSmallIcon(R.drawable.ic_launcher)
+                      .setContentIntent(pi)
+                      .setOngoing(true)
+                      .build();
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                      startForeground(1001, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+                  } else {
+                      startForeground(1001, n);
+                  }
+                  return START_STICKY;
+              }
+
+              @Override
+              public IBinder onBind(Intent intent) { return null; }
+          }
+          EOF
+
+          cat << 'EOF' > android_build/app/src/main/java/com/leispark/app/MainActivity.java
+          package com.leispark.app;
+
+          import android.Manifest;
+          import android.app.*;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.graphics.BitmapFactory;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import androidx.appcompat.app.AppCompatActivity;
+          import androidx.core.app.ActivityCompat;
+          import androidx.core.app.NotificationCompat;
+          import androidx.core.content.ContextCompat;
+
+          public class MainActivity extends AppCompatActivity {
+              private WebView webView;
+              private static final String MSG_CHANNEL = "lei_messages";
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  if (Build.VERSION.SDK_INT >= 33) {
+                      if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                          != PackageManager.PERMISSION_GRANTED) {
+                          ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
+                      }
+                  }
+
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      NotificationChannel ch = new NotificationChannel(
+                          MSG_CHANNEL, "专属消息提醒", NotificationManager.IMPORTANCE_HIGH
+                      );
+                      ch.setShowBadge(true);
+                      ch.enableVibration(true);
+                      ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                      NotificationManager nm = getSystemService(NotificationManager.class);
+                      if (nm != null) nm.createNotificationChannel(ch);
+                  }
+
+                  Intent serviceIntent = new Intent(this, KeepAliveService.class);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      startForegroundService(serviceIntent);
+                  } else {
+                      startService(serviceIntent);
+                  }
+
+                  webView = new WebView(this);
+                  setContentView(webView);
+
+                  WebSettings s = webView.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setDatabaseEnabled(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+
+                  webView.setWebViewClient(new WebViewClient());
+                  webView.setWebChromeClient(new WebChromeClient());
+                  webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+                  webView.loadUrl("__SITE_URL__");
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                  if (nm != null) nm.cancel(2001);
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      moveTaskToBack(true);
+                  }
+              }
+
+              public class AndroidBridge {
+                  @JavascriptInterface
+                  public void showNotification(String title, String body, int badgeCount) {
+                      Intent intent = new Intent(MainActivity.this, MainActivity.class);
+                      intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                      PendingIntent pi = PendingIntent.getActivity(
+                          MainActivity.this, 0, intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+                      );
+
+                      Notification n = new NotificationCompat.Builder(MainActivity.this, MSG_CHANNEL)
+                          .setSmallIcon(R.drawable.ic_launcher)
+                          .setLargeIcon(BitmapFactory.decodeResource(getResources(), R.drawable.ic_launcher))
+                          .setContentTitle(title)
+                          .setContentText(body)
+                          .setNumber(badgeCount)
+                          .setAutoCancel(true)
+                          .setDefaults(NotificationCompat.DEFAULT_ALL)
+                          .setPriority(NotificationCompat.PRIORITY_HIGH)
+                          .setContentIntent(pi)
+                          .build();
+
+                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                      if (nm != null) nm.notify(2001, n);
+                  }
+
+                  @JavascriptInterface
+                  public void clearBadge() {
+                      NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                      if (nm != null) nm.cancel(2001);
+                  }
+              }
+          }
+          EOF
+
+          sed -i "s|__SITE_URL__|${SITE_URL}|g" android_build/app/src/main/java/com/leispark/app/MainActivity.java
+
+      - name: 5. 云端编译生成 APK
+        working-directory: android_build
+        run: gradle assembleDebug
+
+      - name: 6. 输出小雷安卓安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: LEI-SPARK-Android-APK
+          path: android_build/app/build/outputs/apk/debug/app-debug.apk
