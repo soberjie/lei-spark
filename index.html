@@ -2,2332 +2,391 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>LEI SPARK</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LEI SPARK" />
+  <meta name="theme-color" content="#0d0d14" />
   <style>
-    :root {
-      --bg: #f5f6fa;
-      --card: #ffffff;
-      --text: #181c2e;
-      --text-sub: #64748b;
-      --text-muted: #94a3b8;
-      --border: #e5e8f0;
-      --primary: #4f46e5;
-      --primary-light: #eef2ff;
-      --primary-hover: #4338ca;
-      --social-color: #2563eb;
-      --social-bg: #eff6ff;
-      --tax-color: #7c3aed;
-      --tax-bg: #f5f3ff;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --danger-border: #fecaca;
-      --warn: #d97706;
-      --warn-bg: #fffbeb;
-      --warn-pill: #fef3c7;
-      --warn-border: #fde68a;
-      --success: #059669;
-      --success-bg: #ecfdf5;
-      --success-border: #a7f3d0;
-      --radius: 16px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
+    :root {
+      --bg: #0d0d14;
+      --panel: #161622;
+      --border: rgba(255,255,255,0.08);
+      --accent: linear-gradient(135deg, #ff5e8e, #9b5cff);
+      --text: #f5f5fa;
+      --sub: #8b8ca3;
     }
-
-    .app-shell { display: flex; min-height: 100vh; }
-
-    /* Sidebar Overlay */
-    .sidebar-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.35);
-      backdrop-filter: blur(2px);
-      z-index: 40;
-    }
-    .sidebar-overlay.open { display: block; }
-
-    /* Sidebar */
-    .sidebar {
-      width: 264px;
-      background: #ffffff;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 20px 14px 16px;
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 50;
-      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      padding: 4px 10px 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      color: var(--text);
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #4f46e5, #818cf8);
-      box-shadow: 0 0 0 4px var(--primary-light);
-    }
-
-    .nav-section-title {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 0 12px;
-      margin: 14px 0 8px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-      padding: 12px 14px;
-      border: none;
-      background: transparent;
-      border-radius: 14px;
-      cursor: pointer;
-      color: var(--text);
-      font-size: 15px;
-      font-weight: 600;
-      transition: all 0.15s ease;
-      margin-bottom: 6px;
-      text-align: left;
-    }
-    .nav-item:hover { background: #f8f9fc; }
-    .nav-item.active { background: var(--primary-light); color: var(--primary); }
-    .nav-item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .nav-item-left svg { flex-shrink: 0; }
-
-    .nav-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      line-height: 1.45;
-      white-space: nowrap;
-    }
-    .badge-neutral { background: #f1f3f9; color: #64748b; }
-    .badge-danger { background: #fee2e2; color: #dc2626; }
-    .badge-danger-solid { background: #dc2626; color: #ffffff; }
-    .badge-warn { background: var(--warn-pill); color: var(--warn); }
-    .badge-success { background: #d1fae5; color: #059669; }
-
-    /* Sidebar Footer */
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .footer-action {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      color: #475569;
-      text-align: left;
-      transition: background 0.15s, color 0.15s;
-    }
-    .footer-action:hover { background: #f8f9fc; color: var(--text); }
-    .sync-state-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 12px;
-      font-weight: 600;
-      color: #475569;
-      white-space: nowrap;
-    }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #cbd5e1;
-      flex-shrink: 0;
-    }
-    .sync-dot.synced { background: #10b981; }
-    .sync-dot.syncing { background: #f59e0b; }
-
-    /* Main Content */
-    .main-wrap {
-      flex: 1;
-      margin-left: 264px;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    /* Topbar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-    .quick-sync-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text-sub);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.15s;
-      flex-shrink: 0;
-    }
-    .quick-sync-btn:hover { background: #f8f9fc; color: var(--primary); border-color: #c7d2fe; }
-    .quick-sync-btn.spinning svg { animation: spin 0.8s linear infinite; color: var(--primary); }
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-    .menu-btn {
-      display: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      cursor: pointer;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-    .menu-btn:hover { background: #f3f4f6; }
-    .menu-alert-dot {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--danger);
-      display: none;
-    }
-    .menu-alert-dot.warn { background: var(--warn); }
-    .menu-alert-dot.show { display: block; }
-
-    .page-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text);
-      white-space: nowrap;
+    html, body {
+      height: 100%; width: 100%; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       overflow: hidden;
-      text-overflow: ellipsis;
+    }
+    .app-shell {
+      display: flex; flex-direction: column; height: 100%; width: 100%;
+      max-width: 720px; margin: 0 auto; background: var(--bg);
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    }
+    header {
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: rgba(22, 22, 34, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; background: #222; }
+    .brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.5px; }
+    .status { font-size: 12px; color: var(--sub); display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff9800; display: inline-block; }
+    .dot.ok { background: #34d399; box-shadow: 0 0 8px #34d399; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.08); border: none; color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    #messages {
+      flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      scroll-behavior: smooth;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 78%; }
+    .msg-row.me { align-self: flex-end; align-items: flex-end; }
+    .msg-row.other { align-self: flex-start; align-items: flex-start; }
+    .msg-meta { font-size: 11px; color: var(--sub); margin-bottom: 4px; padding: 0 4px; }
+    .bubble {
+      padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45;
+      word-break: break-word; white-space: pre-wrap;
+    }
+    .me .bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+    .other .bubble { background: #232336; color: var(--text); border-bottom-left-radius: 4px; }
+    .spark-bubble {
+      background: linear-gradient(135deg, rgba(255,94,142,0.22), rgba(155,92,255,0.22)) !important;
+      border: 1px solid rgba(255,94,142,0.5); color: #ffd1e0 !important;
+      font-weight: 600;
     }
 
-    .role-switch {
-      display: inline-flex;
-      background: #f1f3f9;
-      padding: 3px;
-      border-radius: 10px;
+    footer {
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: var(--panel); border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
     }
+    #msgInput {
+      flex: 1; background: #0d0d14; border: 1px solid var(--border); color: var(--text);
+      padding: 11px 14px; border-radius: 22px; font-size: 15px; outline: none;
+    }
+    #msgInput:focus { border-color: #ff5e8e; }
+    .send-btn {
+      background: var(--accent); border: none; color: #fff;
+      padding: 11px 18px; border-radius: 22px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .spark-btn {
+      background: rgba(255,94,142,0.16); border: 1px solid rgba(255,94,142,0.4);
+      color: #ff7ea5; padding: 10px 12px; border-radius: 22px; font-size: 16px; cursor: pointer;
+    }
+
+    /* 首次设置弹窗 */
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 360px; background: #191928; border: 1px solid var(--border);
+      border-radius: 22px; padding: 24px; text-align: center;
+    }
+    .modal-card img { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 12px; }
+    .modal-card h2 { font-size: 19px; margin-bottom: 6px; }
+    .modal-card p { font-size: 13px; color: var(--sub); margin-bottom: 18px; }
+    .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .role-btn {
-      border: none;
-      background: transparent;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-sub);
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
+      padding: 14px 10px; border-radius: 14px; border: 2px solid var(--border);
+      background: #10101a; color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer;
     }
-    .role-btn.active {
-      background: #ffffff;
-      color: var(--primary);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Content Container */
-    .content {
-      width: 100%;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 16px 18px 64px;
-    }
-
-    /* Quick Links - STRICTLY SINGLE ROW */
-    .quick-links {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .quick-link-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 9px 6px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-      transition: all 0.15s;
-    }
-    .quick-link-btn:hover { border-color: #c7d2fe; background: #fafbff; color: var(--primary); }
-    .quick-link-btn svg { flex-shrink: 0; }
-    .quick-link-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bind-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; flex-shrink: 0; }
-    .bind-dot.unbound { background: #cbd5e1; }
-
-    /* Cards */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    /* Overdue History Card */
-    .overdue-card {
-      background: #fffafa;
-      border: 1.5px solid var(--danger-border);
-      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.06);
-    }
-    .overdue-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 11px;
-      margin-bottom: 12px;
-      border-bottom: 1px dashed var(--danger-border);
-    }
-    .overdue-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #b91c1c;
-    }
-    .overdue-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--danger);
-      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18);
-      flex-shrink: 0;
-    }
-
-    /* Clean Single-Line Date Header */
-    .date-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .date-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .circle-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text-sub);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-    .circle-btn:hover { background: #f8f9fc; color: var(--text); }
-    .date-label {
-      font-size: 15px;
-      font-weight: 800;
-      white-space: nowrap;
-      letter-spacing: -0.2px;
-    }
-    .today-pill {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: var(--primary-light);
-      color: var(--primary);
-      cursor: pointer;
-      border: none;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .calendar-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 30px;
-      padding: 0 11px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-sub);
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      transition: all 0.15s;
-    }
-    .calendar-trigger:hover { background: #f8f9fc; color: var(--text); }
-    .calendar-trigger.expanded {
-      background: var(--primary-light);
-      border-color: #c7d2fe;
-      color: var(--primary);
-    }
-
-    /* Inline Week / Month Calendar Grid */
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-      margin-bottom: 6px;
+    .role-btn.active { border-color: #ff5e8e; background: rgba(255,94,142,0.15); }
+    .field-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: #0d0d14; color: var(--text); font-size: 14px; margin-bottom: 16px; outline: none;
       text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
     }
-    .week-strip {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 5px;
-    }
-    .day-cell {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 7px 2px;
-      min-height: 44px;
-      border-radius: 12px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      transition: all 0.15s;
-    }
-    .day-cell:hover { background: #f8f9fc; }
-    .day-cell.other-month { opacity: 0.35; }
-    .day-cell.is-today:not(.selected) {
-      background: #f5f7ff;
-      border-color: #dbeafe;
-      color: var(--primary);
-    }
-    .day-cell.selected {
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-    }
-    .day-cell .dow { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
-    .day-cell.selected .dow { color: rgba(255,255,255,0.85); }
-    .day-cell .dom { font-size: 14px; font-weight: 700; line-height: 1.2; }
-    .day-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--warn); margin-top: 3px; }
-    .day-dot.danger { background: var(--danger); }
-    .day-cell.selected .day-dot { background: #fff; }
-
-    /* Daily Input */
-    .task-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
-    .input-box {
-      flex: 1;
-      height: 42px;
-      padding: 0 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-      background: #fafbff;
-      transition: border-color 0.15s;
-      min-width: 0;
-    }
-    .input-box:focus { border-color: var(--primary); background: #fff; }
     .primary-btn {
-      height: 42px;
-      padding: 0 18px;
-      border: none;
-      border-radius: 12px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s, transform 0.08s;
+      width: 100%; padding: 13px; border-radius: 14px; border: none;
+      background: var(--accent); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
     }
-    .primary-btn:hover { background: var(--primary-hover); }
-    .primary-btn:active { transform: scale(0.97); }
-
-    .option-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .option-label { font-size: 12px; color: var(--text-muted); margin-right: 2px; }
-    .chip {
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: #f3f4f8;
-      color: var(--text-sub);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip:hover { background: #e8eaf2; }
-    .chip.active { background: var(--primary); color: #fff; }
-
-    /* Daily Task Items */
-    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
-    .empty-state .emoji { font-size: 28px; margin-bottom: 8px; }
-    .empty-state .title { font-size: 15px; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
-    .empty-state .desc { font-size: 12.5px; }
-
-    .task-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      margin-bottom: 10px;
-      background: #fff;
-      transition: all 0.15s;
-    }
-    .task-item:last-child { margin-bottom: 0; }
-    .task-item.done { background: var(--success-bg); border-color: var(--success-border); }
-    .task-item.overdue-item {
-      background: #ffffff;
-      border-color: #fecaca;
-    }
-    .task-item.overdue-item .task-check { border-color: #f87171; }
-    .task-item.overdue-item .task-text { color: #991b1b; }
-
-    .task-check {
-      width: 19px;
-      height: 19px;
-      border-radius: 6px;
-      border: 2px solid #cbd5e1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      background: #fff;
-      font-size: 11.5px;
-      font-weight: 800;
-      margin-top: 2px;
-      transition: all 0.15s;
-    }
-    .task-check:active { transform: scale(0.9); }
-    .task-check.checked { background: #10b981; border-color: #10b981; color: #fff; }
-
-    .task-body { flex: 1; min-width: 0; }
-    .task-text { font-size: 15px; font-weight: 600; color: var(--text); word-break: break-word; }
-    .task-item.done .task-text { text-decoration: line-through; color: #64748b; font-weight: 500; }
-    .task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 6px; font-size: 12px; color: var(--text-sub); }
-    .task-meta-done { color: #059669; font-weight: 600; }
-    .del-btn {
-      border: none;
-      background: transparent;
-      color: #cbd5e1;
-      cursor: pointer;
-      padding: 2px 6px;
-      font-size: 17px;
-      line-height: 1;
-      border-radius: 6px;
-    }
-    .del-btn:hover { color: var(--danger); background: var(--danger-bg); }
-
-    /* ============== MONTHLY PROGRESS ============== */
-    .month-progress-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-    .progress-track { flex: 1; height: 8px; border-radius: 999px; background: #eef0f6; overflow: hidden; }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-    .progress-text { font-size: 13px; font-weight: 700; color: var(--text-sub); white-space: nowrap; }
-
-    /* ============== MONTHLY DESKTOP TABLE ============== */
-    .monthly-table-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-
-    .monthly-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-    .monthly-table th,
-    .monthly-table td {
-      border-bottom: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      padding: 13px 14px;
-      vertical-align: middle;
-      text-align: left;
-    }
-    .monthly-table th:last-child,
-    .monthly-table td:last-child { border-right: none; }
-    .monthly-table tr:last-child td { border-bottom: none; }
-
-    .monthly-table thead th {
-      font-size: 13.5px;
-      font-weight: 800;
-      background: #f8fafc;
-      color: var(--text-sub);
-      padding: 12px 14px;
-    }
-    .monthly-table thead th.col-node { width: 118px; }
-    .monthly-table thead th.col-time { width: 96px; }
-    .monthly-table thead th.col-social { background: var(--social-bg); color: var(--social-color); }
-    .monthly-table thead th.col-tax { background: var(--tax-bg); color: var(--tax-color); }
-
-    .col-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: middle;
-      flex-shrink: 0;
-    }
-    .col-dot.social { background: var(--social-color); }
-    .col-dot.tax { background: var(--tax-color); }
-
-    .node-cell {
-      background: #fafbfd;
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--text);
-    }
-    .node-sub {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-    .time-cell {
-      font-weight: 700;
-      font-size: 13.5px;
-      color: #334155;
-      background: #ffffff;
-    }
-    .group-divider td { border-top: 2px solid #dfe4ef; }
-
-    .cell-task-list { display: flex; flex-direction: column; gap: 8px; }
-
-    /* Shared Interactive Row */
-    .m-task {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 10px;
-      border-radius: 11px;
-      border: 1px solid #eef1f6;
-      background: #fafbfd;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .m-task:hover { background: #f1f5f9; border-color: #dbe3ee; }
-    .m-task.is-overdue { background: var(--danger-bg); border-color: var(--danger-border); }
-    .m-task.is-soon { background: var(--warn-bg); border-color: var(--warn-border); }
-    .m-task.is-done { background: var(--success-bg); border-color: var(--success-border); }
-
-    .m-task-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-    .m-task-left .task-check { margin-top: 0; }
-    .m-task-text-wrap {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .m-task-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.3;
-    }
-    .m-task.is-overdue .m-task-title { color: #b91c1c; }
-    .m-task.is-done .m-task-title {
-      text-decoration: line-through;
-      color: #64748b;
-      font-weight: 500;
-    }
-    .m-task-note {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--text-muted);
-      line-height: 1.25;
-      margin-top: 1px;
-    }
-
-    .status-tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .status-tag.overdue { background: #dc2626; color: #fff; }
-    .status-tag.soon { background: #f59e0b; color: #fff; }
-    .status-tag.done { color: #059669; background: transparent; padding: 0; font-size: 11px; }
-
-    .dash-empty { color: #cbd5e1; font-size: 16px; font-weight: 600; padding-left: 6px; }
-
-    /* ============== MONTHLY MOBILE VIEW ============== */
-    .monthly-mobile-wrap { display: none; }
-
-    .sector-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-    .sector-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 15px;
-      border-bottom: 1px solid var(--border);
-    }
-    .sector-card-header.social { background: var(--social-bg); }
-    .sector-card-header.tax { background: var(--tax-bg); }
-
-    .sector-card-title {
-      display: flex;
-      align-items: center;
-      font-size: 15px;
-      font-weight: 800;
-    }
-    .sector-card-title.social { color: var(--social-color); }
-    .sector-card-title.tax { color: var(--tax-color); }
-
-    .sector-card-count {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-sub);
-    }
-
-    .sector-card-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .m-inline-time {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 46px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: #eef2f7;
-      color: #475569;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .m-task.is-overdue .m-inline-time { background: #fee2e2; color: #b91c1c; }
-    .m-task.is-soon .m-inline-time { background: #fef3c7; color: #b45309; }
-    .m-task.is-done .m-inline-time { background: #d1fae5; color: #047857; }
-
-    .m-subtle-divider {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 4px 2px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-    .m-subtle-divider::before,
-    .m-subtle-divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-
-    /* Principles */
-    .intro-banner {
-      background: linear-gradient(135deg, #f5f7ff 0%, #eef2ff 100%);
-      border: 1px solid #e0e7ff;
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-    }
-    .intro-banner h3 { font-size: 15.5px; font-weight: 800; color: #312e81; margin-bottom: 8px; }
-    .intro-banner p { font-size: 13.5px; color: #4338ca; line-height: 1.7; }
-
-    .principle-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-    .principle-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fafbff;
-      margin-bottom: 10px;
-    }
-    .principle-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-size: 12.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .principle-text { flex: 1; font-size: 14.5px; font-weight: 600; color: var(--text); }
-
-    /* Modals */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(3px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      background: #fff;
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .modal-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .close-btn { border: none; background: transparent; font-size: 22px; color: var(--text-muted); cursor: pointer; line-height: 1; }
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
-    .form-sub-label { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 10px 0 5px; display: flex; align-items: center; gap: 6px; }
-    .form-hint { font-size: 12px; color: var(--text-sub); margin-bottom: 10px; line-height: 1.6; }
-    .input-group-row { display: flex; gap: 8px; }
-    .dark-btn {
-      height: 42px;
-      padding: 0 14px;
-      border: none;
-      border-radius: 12px;
-      background: #0f172a;
-      color: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .dark-btn:hover { background: #1e293b; }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s;
-      z-index: 200;
-      white-space: nowrap;
-    }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* Responsive */
-    @media (max-width: 860px) {
-      .sidebar { transform: translateX(-100%); }
-      .sidebar.open { transform: translateX(0); }
-      .main-wrap { margin-left: 0; }
-      .menu-btn { display: inline-flex; }
-    }
-    @media (max-width: 768px) {
-      .monthly-table-card { display: none; }
-      .monthly-mobile-wrap { display: block; }
-    }
-    @media (max-width: 420px) {
-      .quick-link-btn { font-size: 11.5px; padding: 8px 4px; gap: 4px; }
-      .quick-links { gap: 6px; }
-      .content { padding: 12px 12px 64px; }
-      .date-nav { gap: 6px; }
-      .date-label { font-size: 14px; }
-      .circle-btn { width: 28px; height: 28px; }
-      .calendar-trigger { height: 28px; padding: 0 9px; font-size: 11.5px; }
+    .notify-bar {
+      display: none; background: rgba(255,94,142,0.15); color: #ffb3c9;
+      font-size: 12px; padding: 8px 14px; text-align: center; cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sidebar Overlay (Mobile) -->
-    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
-
-    <!-- Sidebar -->
-    <aside id="sidebar" class="sidebar">
+    <header>
       <div class="brand">
-        <div class="brand-title">
-          <span class="brand-dot"></span>
-          <span>LEI SPARK</span>
+        <img src="./icon.png" alt="LEI SPARK" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">LEI SPARK 🦋</div>
+          <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">正在连接专属通道...</span></div>
         </div>
       </div>
-
-      <div class="nav-section-title">任务工作区</div>
-      <button class="nav-item active" data-tab="daily" onclick="switchTab('daily')">
-        <span class="nav-item-left">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>每日任务</span>
-        </span>
-        <span class="nav-badges" id="navDailyBadge"></span>
-      </button>
-
-      <button class="nav-item" data-tab="monthly" onclick="switchTab('monthly')">
-        <span class="nav-item-left">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>月度固定任务</span>
-        </span>
-        <span class="nav-badges" id="navMonthlyBadge"></span>
-      </button>
-
-      <div class="nav-section-title">共识</div>
-      <button class="nav-item" data-tab="principles" onclick="switchTab('principles')">
-        <span class="nav-item-left">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-          <span>核心原则</span>
-        </span>
-        <span class="nav-badges" id="navPrinciplesBadge"></span>
-      </button>
-
-      <!-- Sidebar Footer -->
-      <div class="sidebar-footer">
-        <button class="footer-action" onclick="openSyncModal()">
-          <span>GitHub 云端同步</span>
-          <span class="sync-state-wrap">
-            <span id="syncDot" class="sync-dot"></span>
-            <span id="syncStatusText">未连接</span>
-          </span>
-        </button>
-        <button class="footer-action" onclick="exportBackup()">
-          <span>导出数据备份</span>
-        </button>
-        <button class="footer-action" onclick="triggerImportBackup()">
-          <span>导入恢复备份</span>
-        </button>
-        <input id="importFileInput" type="file" accept=".json" style="display:none;" onchange="handleImportBackup(event)" />
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openSettings()">⚙️ 设置</button>
       </div>
-    </aside>
+    </header>
 
-    <!-- Main Wrap -->
-    <div class="main-wrap">
-      <!-- Topbar -->
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-btn" onclick="toggleSidebar(true)" aria-label="菜单">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-            <span id="menuAlertDot" class="menu-alert-dot"></span>
-          </button>
-          <div class="page-title" id="topbarTitle">每日任务</div>
-        </div>
+    <div id="notifyBar" class="notify-bar" onclick="enableBrowserNotify()">
+      🔔 点击这里开启电脑/网页弹窗提醒
+    </div>
 
-        <div class="topbar-right">
-          <button class="quick-sync-btn" id="quickSyncBtn" onclick="pullFromGist(true)" title="立即同步云端最新数据" aria-label="刷新同步">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-          </button>
-          <div class="role-switch">
-            <button class="role-btn active" id="roleJie" onclick="setRole('jie')">小杰端</button>
-            <button class="role-btn" id="roleLei" onclick="setRole('lei')">小雷端</button>
-          </div>
-        </div>
-      </header>
+    <div id="messages"></div>
 
-      <!-- Main Content -->
-      <main class="content">
-        <!-- Quick Links: Strictly Single Row -->
-        <div class="quick-links">
-          <a class="quick-link-btn" href="https://zwdt.sh.gov.cn/govPortals/index.do" target="_blank" rel="noopener">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4 8 4v14"/><path d="M9 21v-8h6v8"/></svg>
-            <span>上海一网通</span>
-          </a>
-          <a class="quick-link-btn" href="https://etax.shanghai.chinatax.gov.cn/" target="_blank" rel="noopener">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            <span>电子税务局</span>
-          </a>
-          <button class="quick-link-btn" id="sheetLinkBtn" onclick="handleSheetClick()" oncontextmenu="event.preventDefault();openSheetModal();">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/></svg>
-            <span>核心汇总表</span>
-            <span id="sheetBindDot" class="bind-dot unbound"></span>
-          </button>
-        </div>
+    <footer>
+      <button class="spark-btn" title="发个蝴蝶火花" onclick="sendSpark()">🦋</button>
+      <input id="msgInput" type="text" placeholder="发给对方..." autocomplete="off" />
+      <button class="send-btn" onclick="sendText()">发送</button>
+    </footer>
+  </div>
 
-        <!-- TAB 1: DAILY TASKS -->
-        <section id="view-daily">
-          <div class="card">
-            <div class="date-header">
-              <div class="date-nav">
-                <button class="circle-btn" onclick="shiftCalendar(-1)">‹</button>
-                <span class="date-label" id="dailyDateLabel"></span>
-                <button class="today-pill" onclick="jumpToToday()">今天</button>
-                <button class="circle-btn" onclick="shiftCalendar(1)">›</button>
-              </div>
-              <button class="calendar-trigger" id="calendarToggleBtn" onclick="toggleCalendarExpand()">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span id="calendarToggleText">月历</span>
-              </button>
-            </div>
-            <!-- 展开月历时显示星期表头 -->
-            <div class="cal-weekdays" id="calWeekdays" style="display:none;">
-              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
-            </div>
-            <div class="week-strip" id="weekStrip"></div>
-          </div>
-
-          <div class="card" id="dailyInputCard">
-            <div class="task-input-row">
-              <input id="dailyTaskInput" class="input-box" type="text" placeholder="输入需要处理的任务..." onkeydown="if(event.key==='Enter')addDailyTask()" />
-              <button class="primary-btn" onclick="addDailyTask()">派发</button>
-            </div>
-            <div class="option-row">
-              <span class="option-label">截止:</span>
-              <button class="chip active" data-deadline="当日" onclick="selectDeadline(this)">当日</button>
-              <button class="chip" data-deadline="次日" onclick="selectDeadline(this)">次日</button>
-              <button class="chip" data-deadline="3天内" onclick="selectDeadline(this)">3天内</button>
-              <button class="chip" data-deadline="不限期" onclick="selectDeadline(this)">不限期</button>
-            </div>
-            <div class="option-row">
-              <span class="option-label">前置:</span>
-              <button class="chip" onclick="appendPrefix('开通税务：')">+ 开通税务</button>
-              <button class="chip" onclick="appendPrefix('变更通道：')">+ 变更通道</button>
-              <button class="chip" onclick="appendPrefix('变更地址：')">+ 变更地址</button>
-            </div>
-          </div>
-
-          <div class="card" id="dailyTaskListCard"></div>
-
-          <!-- 往期未完成 / 已超时持续提醒卡片（完成后自动消失） -->
-          <div class="card overdue-card" id="overdueDailyCard" style="display:none;"></div>
-        </section>
-
-        <!-- TAB 2: MONTHLY FIXED TASKS -->
-        <section id="view-monthly" style="display:none;">
-          <div class="card">
-            <div class="date-header" style="margin-bottom:0;">
-              <div class="date-nav">
-                <button class="circle-btn" onclick="shiftMonth(-1)">‹</button>
-                <span class="date-label" id="monthLabel"></span>
-                <button class="today-pill" onclick="jumpToThisMonth()">本月</button>
-                <button class="circle-btn" onclick="shiftMonth(1)">›</button>
-              </div>
-            </div>
-            <div class="month-progress-row">
-              <div class="progress-track">
-                <div class="progress-fill" id="monthProgressFill" style="width:0%"></div>
-              </div>
-              <span class="progress-text" id="monthProgressText">0 / 9</span>
-            </div>
-          </div>
-
-          <!-- Desktop: Side-by-Side Table -->
-          <div class="monthly-table-card" id="monthlyDesktopTable"></div>
-
-          <!-- Mobile: 2 Clean Sector Cards with Inline Date -->
-          <div class="monthly-mobile-wrap" id="monthlyMobileCards"></div>
-        </section>
-
-        <!-- TAB 3: CORE PRINCIPLES -->
-        <section id="view-principles" style="display:none;">
-          <div class="intro-banner">
-            <h3>关于我们的协作方式</h3>
-            <p>这里是我们的长期协作共识空间。追求<strong>清晰、轻量、高效</strong>——不靠拉长工作时间，靠把每个关键节点做准、做稳。小杰和小雷都可以随时在这里补充或调整原则。</p>
-          </div>
-
-          <div class="card">
-            <div class="principle-header">
-              <div style="font-size:15.5px;font-weight:800;">⚡ 工作核心原则</div>
-              <span class="badge badge-neutral" id="principleCountBadge">2 条</span>
-            </div>
-            <div id="principlesList"></div>
-            <div class="task-input-row" style="margin-top:14px;margin-bottom:0;">
-              <input id="principleInput" class="input-box" type="text" placeholder="添加一条新的核心原则（小杰/小雷均可）" onkeydown="if(event.key==='Enter')addPrinciple()" />
-              <button class="dark-btn" onclick="addPrinciple()">添加</button>
-            </div>
-          </div>
-        </section>
-      </main>
+  <!-- 身份与暗号设置弹窗 -->
+  <div id="setupModal" class="modal-mask">
+    <div class="modal-card">
+      <img src="./icon.png" alt="icon" onerror="this.style.display='none'" />
+      <h2>欢迎来到 LEI SPARK 🦋</h2>
+      <p>选择你的身份，并输入你们俩约定好的专属暗号</p>
+      <div class="role-grid">
+        <button id="roleJie" class="role-btn" onclick="pickRole('小杰')">🍎 我是小杰</button>
+        <button id="roleLei" class="role-btn" onclick="pickRole('小雷')">🤖 我是小雷</button>
+      </div>
+      <input id="roomInput" class="field-input" type="text" placeholder="输入两人的专属暗号（如 5201314）" />
+      <button class="primary-btn" onclick="saveSettings()">进入专属空间</button>
     </div>
   </div>
 
-  <!-- Cloud Sync & WeChat Modal -->
-  <div id="syncModal" class="modal-backdrop" onclick="if(event.target===this)closeSyncModal()">
-    <div class="modal">
-      <div class="modal-header">
-        <div class="modal-title">☁️ GitHub 云端同步 &amp; 微信通知</div>
-        <button class="close-btn" onclick="closeSyncModal()">×</button>
-      </div>
-
-      <div class="form-group">
-        <div class="form-label">
-          <span>1. GitHub 云端同步（多端实时共享）</span>
-          <span id="syncModalStatus" style="font-size:12px;color:var(--text-muted)">未连接</span>
-        </div>
-        <p class="form-hint">填入 GitHub Token（勾选 gist 权限）后点「一键创建云端库」生成同步 ID，把 Token 和 ID 填到另一端即可实时同步。</p>
-        <input id="ghTokenInput" class="input-box" style="width:100%;margin-bottom:10px;" type="password" placeholder="GitHub Token（以 ghp_ 开头）" />
-        <div class="input-group-row">
-          <input id="ghGistInput" class="input-box" type="text" placeholder="同步 ID（留空可自动创建）" />
-          <button class="dark-btn" onclick="createGist()">一键创建云端库</button>
-        </div>
-      </div>
-
-      <div class="form-group" style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
-        <div class="form-label"><span>2. 微信双向推送通知（PushPlus）</span></div>
-        <p class="form-hint">两人各自微信关注 PushPlus 获取自己的 Token 填入下方（随云端库自动共享）：<br/>• <strong>小杰派发任务</strong> → 自动微信通知小雷<br/>• <strong>小雷打勾完成</strong> → 自动微信通知小杰</p>
-
-        <div class="form-sub-label"><span>🧑‍💼 小杰微信 Token</span><span style="font-weight:500;color:var(--text-muted);font-size:11.5px;">（小雷完成任务时通知你）</span></div>
-        <input id="wxJieTokenInput" class="input-box" style="width:100%;margin-bottom:6px;" type="text" placeholder="填入小杰的 PushPlus Token（选填）" />
-
-        <div class="form-sub-label"><span>⚡ 小雷微信 Token</span><span style="font-weight:500;color:var(--text-muted);font-size:11.5px;">（小杰派发任务时通知助理）</span></div>
-        <input id="wxLeiTokenInput" class="input-box" style="width:100%;" type="text" placeholder="填入小雷的 PushPlus Token（选填）" />
-      </div>
-
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;">
-        <button class="chip" style="padding:10px 16px;" onclick="pullFromGist(true)">立即拉取云端</button>
-        <button class="primary-btn" onclick="saveSyncSettings()">保存并连接</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Sheet Bind Modal -->
-  <div id="sheetModal" class="modal-backdrop" onclick="if(event.target===this)closeSheetModal()">
-    <div class="modal" style="max-width:420px;">
-      <div class="modal-header">
-        <div class="modal-title">📊 绑定核心汇总表</div>
-        <button class="close-btn" onclick="closeSheetModal()">×</button>
-      </div>
-      <p class="form-hint">粘贴腾讯文档 / 飞书表格 / 金山文档链接，绑定后点击顶部按钮直接跳转（右键可修改链接）。</p>
-      <input id="sheetUrlInput" class="input-box" style="width:100%;margin-bottom:14px;" type="url" placeholder="https://docs.qq.com/..." />
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button class="chip" style="padding:10px 14px;" onclick="clearSheetUrl()">清除绑定</button>
-        <button class="primary-btn" onclick="saveSheetUrl()">保存链接</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="toast"></div>
+  <!-- 加载 MQTT 实时通信库（国内外直连） -->
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"
+          onerror="var s=document.createElement('script');s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';document.head.appendChild(s);"></script>
 
   <script>
-    // ============== CRISP MECHANICAL SOUND ENGINE (Web Audio API) ==============
-    let _audioCtx = null;
-    function getAudioCtx() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!_audioCtx) _audioCtx = new AudioCtx();
-      if (_audioCtx.state === 'suspended') _audioCtx.resume();
-      return _audioCtx;
-    }
+    const isAndroidApp = typeof window.AndroidBridge !== "undefined";
+    const originalTitle = "LEI SPARK";
+    let myRole = localStorage.getItem("lei_role") || "";
+    let roomCode = localStorage.getItem("lei_room") || "";
+    let tempRole = myRole || "小杰";
+    let mqttClient = null;
+    let unreadCount = 0;
+    let historyMsgs = JSON.parse(localStorage.getItem("lei_history") || "[]");
 
-    function triggerMechClick(ctx, startTime, freq = 2400, gainPeak = 0.22) {
-      const bufferSize = Math.floor(ctx.sampleRate * 0.014);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
-      }
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(freq, startTime);
-      filter.Q.setValueAtTime(2.6, startTime);
-
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(gainPeak, startTime);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.014);
-
-      noise.connect(filter);
-      filter.connect(noiseGain);
-      noiseGain.connect(ctx.destination);
-      noise.start(startTime);
-
-      const osc = ctx.createOscillator();
-      const oscGain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq * 0.55, startTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 0.22, startTime + 0.025);
-      oscGain.gain.setValueAtTime(gainPeak * 0.65, startTime);
-      oscGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.028);
-
-      osc.connect(oscGain);
-      oscGain.connect(ctx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + 0.03);
-    }
-
-    function playDispatchSound() {
+    // 播放轻脆提示音（无需外部音频文件）
+    function playDing() {
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        triggerMechClick(ctx, now, 2600, 0.26);
-        triggerMechClick(ctx, now + 0.055, 3400, 0.2);
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.35);
       } catch (e) {}
     }
 
-    function playCompleteSound() {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        triggerMechClick(ctx, now, 2800, 0.24);
-        const notes = [1318.5, 1975.5];
-        notes.forEach((freq, idx) => {
-          const t = now + 0.02 + idx * 0.065;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.linearRampToValueAtTime(0.14, t + 0.008);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.17);
-        });
-      } catch (e) {}
-    }
+    // 三端统一弹窗与红点提醒
+    function triggerNotify(sender, text) {
+      playDing();
+      if (document.visibilityState === "visible" && !isAndroidApp) return;
 
-    function playUncheckSound() {
-      try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        triggerMechClick(ctx, ctx.currentTime, 1300, 0.14);
-      } catch (e) {}
-    }
-
-    // ============== MONTHLY SCHEDULE DATA ==============
-    const MONTHLY_GROUPS = [
-      {
-        nodeTitle: '10号前',
-        nodeSub: '（上月的）',
-        socialRows: [
-          {
-            time: '1、2号',
-            shortTime: '1-2号',
-            items: [
-              { id: 'sb_koufei',  title: '社保扣费',   note: '',          soonStart: 1, deadline: 2 },
-              { id: 'gjj_koufei', title: '公积金扣费', note: '拉汇缴书',   soonStart: 1, deadline: 2 }
-            ]
-          },
-          {
-            time: '4、5号',
-            shortTime: '4-5号',
-            items: [
-              { id: 'lvpai',   title: '申请绿牌', note: '', soonStart: 3, deadline: 5 },
-              { id: 'tuigong', title: '人员退工', note: '', soonStart: 3, deadline: 5 }
-            ]
-          },
-          {
-            time: '10号前',
-            shortTime: '10号前',
-            items: [
-              { id: 'baoshui', title: '完成报税', note: '', soonStart: 7, deadline: 10 }
-            ]
-          }
-        ],
-        taxItems: [
-          { id: 'tax_baoshui', title: '完成报税',     note: '', shortTime: '10号前', soonStart: 7, deadline: 10 },
-          { id: 'tax_result',  title: '检查申报结果', note: '', shortTime: '10号前', soonStart: 7, deadline: 10 }
-        ]
-      },
-      {
-        nodeTitle: '25号前',
-        nodeSub: '（本月的）',
-        socialRows: [
-          {
-            time: '25号前',
-            shortTime: '25号前',
-            items: [
-              { id: 'renyuan_luru',  title: '完成人员录入', note: '每家公司6人', soonStart: 20, deadline: 25 },
-              { id: 'kaishui_check', title: '检查是否开税', note: '',           soonStart: 20, deadline: 25 }
-            ]
-          }
-        ],
-        taxItems: []
-      }
-    ];
-
-    function getAllMonthlyItems() {
-      const list = [];
-      MONTHLY_GROUPS.forEach(g => {
-        g.socialRows.forEach(r => r.items.forEach(i => list.push(i)));
-        g.taxItems.forEach(i => list.push(i));
-      });
-      return list;
-    }
-
-    // ============== STATE ==============
-    const STORAGE_KEY = 'leispark_v7_data';
-    const CONFIG_KEY = 'leispark_v7_config';
-
-    let state = {
-      dailyTasks: {},
-      monthlyRecords: {},
-      principles: [
-        '每天有效工作时长不超过两小时。',
-        '对客户说话，永远注意态度。'
-      ],
-      sheetUrl: '',
-      wxJieToken: '', // 小杰的微信 PushPlus Token（小雷完成任务时通知小杰）
-      wxLeiToken: '', // 小雷的微信 PushPlus Token（小杰派发任务时通知小雷）
-      updatedAt: 0
-    };
-
-    let config = {
-      role: 'jie',
-      ghToken: '',
-      ghGistId: ''
-    };
-
-    let currentTab = 'daily';
-    let selectedDate = new Date();
-    let calendarExpanded = false; // 控制每日任务日历是否原地展开为整月视图
-    let selectedMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
-    let selectedDeadline = '当日';
-    let lastSyncTimeStr = '';
-    let isPushing = false;
-    let lastPullTs = 0;
-
-    // ============== HELPERS ==============
-    function pad(n) { return String(n).padStart(2, '0'); }
-    function formatDateKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
-    function parseDateKey(key) {
-      const [y, m, d] = key.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-    function formatMonthKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
-    function formatTimeNow() {
-      const n = new Date();
-      return `${pad(n.getMonth() + 1)}-${pad(n.getDate())} ${pad(n.getHours())}:${pad(n.getMinutes())}`;
-    }
-    function formatTimeHMS() {
-      const n = new Date();
-      return `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
-    }
-    const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function getRoleName(role) { return role === 'lei' ? '小雷' : '小杰'; }
-
-    // 微信卡片外显标题格式化（控制在20字以内，避免被微信硬截断）
-    function formatNotifyTitle(prefix, text, maxLen = 20) {
-      const clean = String(text || '').replace(/\s+/g, ' ').trim();
-      const full = `${prefix}${clean}`;
-      return full.length > maxLen ? full.slice(0, maxLen - 1) + '…' : full;
-    }
-
-    // ============== OVERDUE / PENDING HISTORY TASKS ==============
-    function getUnfinishedHistoryTasks() {
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const todayKey = formatDateKey(todayStart);
-      const results = [];
-
-      Object.keys(state.dailyTasks || {}).forEach(dateKey => {
-        if (dateKey >= todayKey) return;
-        const list = state.dailyTasks[dateKey] || [];
-        const baseDate = parseDateKey(dateKey);
-
-        list.forEach(task => {
-          if (task.done) return;
-          const dl = task.deadline || '当日';
-          let dueOffset = 0;
-          if (dl === '次日') dueOffset = 1;
-          else if (dl === '3天内') dueOffset = 3;
-          else if (dl === '不限期') dueOffset = null;
-
-          let isOverdue = false;
-          let overdueDays = 0;
-          if (dueOffset !== null) {
-            const dueDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + dueOffset);
-            const diffDays = Math.floor((todayStart - dueDate) / 86400000);
-            if (diffDays > 0) {
-              isOverdue = true;
-              overdueDays = diffDays;
-            }
-          }
-
-          const daysAgo = Math.floor((todayStart - baseDate) / 86400000);
-          results.push({ dateKey, task, isOverdue, overdueDays, daysAgo });
-        });
-      });
-
-      results.sort((a, b) => {
-        if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
-        return a.dateKey.localeCompare(b.dateKey);
-      });
-      return results;
-    }
-
-    // ============== STORAGE & CLOUD SYNC ==============
-    function loadLocal() {
-      try {
-        const s = localStorage.getItem(STORAGE_KEY);
-        if (s) state = { ...state, ...JSON.parse(s) };
-        const c = localStorage.getItem(CONFIG_KEY);
-        if (c) config = { ...config, ...JSON.parse(c) };
-      } catch (e) {}
-    }
-
-    function saveLocal(shouldPush = true) {
-      state.updatedAt = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (shouldPush && config.ghToken && config.ghGistId) {
-        pushToGist();
-      }
-    }
-
-    function saveConfig() {
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
-      updateSyncUI(config.ghToken && config.ghGistId ? 'synced' : 'offline');
-    }
-
-    function updateSyncUI(mode) {
-      const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncStatusText');
-      const modalSt = document.getElementById('syncModalStatus');
-      const quickBtn = document.getElementById('quickSyncBtn');
-
-      dot.className = 'sync-dot';
-      if (quickBtn) quickBtn.classList.toggle('spinning', mode === 'syncing');
-
-      if (mode === 'synced') {
-        dot.classList.add('synced');
-        const label = lastSyncTimeStr ? `已同步 ${lastSyncTimeStr}` : '已连接';
-        text.textContent = label;
-        modalSt.textContent = label;
-        modalSt.style.color = '#059669';
-      } else if (mode === 'syncing') {
-        dot.classList.add('syncing');
-        text.textContent = '同步中...';
-        modalSt.textContent = '同步中...';
-        modalSt.style.color = '#d97706';
-      } else {
-        text.textContent = '未连接';
-        modalSt.textContent = '未连接';
-        modalSt.style.color = '#94a3b8';
-      }
-    }
-
-    async function createGist() {
-      const token = document.getElementById('ghTokenInput').value.trim();
-      if (!token) return showToast('请先填写 GitHub Token');
-      state.wxJieToken = document.getElementById('wxJieTokenInput').value.trim();
-      state.wxLeiToken = document.getElementById('wxLeiTokenInput').value.trim();
-      try {
-        updateSyncUI('syncing');
-        showToast('正在创建云端库...');
-        const res = await fetch('https://api.github.com/gists', {
-          method: 'POST',
-          headers: {
-            'Authorization': `token ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            description: 'LEI SPARK Cloud Sync Data',
-            public: false,
-            files: { 'leispark_data.json': { content: JSON.stringify(state, null, 2) } }
-          })
-        });
-        if (!res.ok) throw new Error('Token 无效或未勾选 gist 权限');
-        const data = await res.json();
-        document.getElementById('ghGistInput').value = data.id;
-        config.ghToken = token;
-        config.ghGistId = data.id;
-        lastSyncTimeStr = formatTimeHMS();
-        saveConfig();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        showToast('云端库创建成功！已同步');
-      } catch (err) {
-        updateSyncUI('offline');
-        showToast(err.message || '创建失败');
-      }
-    }
-
-    async function pushToGist() {
-      if (!config.ghToken || !config.ghGistId) return;
-      isPushing = true;
-      try {
-        updateSyncUI('syncing');
-        const res = await fetch(`https://api.github.com/gists/${config.ghGistId}`, {
-          method: 'PATCH',
-          headers: {
-            'Authorization': `token ${config.ghToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            files: { 'leispark_data.json': { content: JSON.stringify(state, null, 2) } }
-          })
-        });
-        if (res.ok) {
-          lastSyncTimeStr = formatTimeHMS();
-          updateSyncUI('synced');
-        } else {
-          updateSyncUI('offline');
-        }
-      } catch (e) {
-        updateSyncUI('offline');
-      } finally {
-        isPushing = false;
-      }
-    }
-
-    async function pullFromGist(manual = false) {
-      if (!config.ghToken || !config.ghGistId) {
-        if (manual) {
-          showToast('请先在左侧菜单配置 GitHub 云端同步');
-          openSyncModal();
+      unreadCount += 1;
+      // 1. 小雷国内安卓 APK 原生锁屏弹窗 + 桌面红点
+      if (isAndroidApp) {
+        if (document.visibilityState !== "visible") {
+          window.AndroidBridge.showNotification(sender + " 🦋", text, unreadCount);
         }
         return;
       }
-      if (isPushing && !manual) return;
-      lastPullTs = Date.now();
-      try {
-        if (manual) updateSyncUI('syncing');
-        const res = await fetch(`https://api.github.com/gists/${config.ghGistId}?t=${Date.now()}`, {
-          headers: { 'Authorization': `token ${config.ghToken}` },
-          cache: 'no-store'
-        });
-        if (!res.ok) throw new Error('拉取失败，请检查 Token 和 ID');
-        const data = await res.json();
-        const file = data.files && (data.files['leispark_data.json'] || Object.values(data.files)[0]);
-        if (file && file.content) {
-          const remote = JSON.parse(file.content);
-          if (manual || (remote.updatedAt && remote.updatedAt > (state.updatedAt || 0))) {
-            state = { ...state, ...remote };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-          }
-        }
-        lastSyncTimeStr = formatTimeHMS();
-        updateSyncUI('synced');
-        if (manual) showToast(`已同步最新数据 (${lastSyncTimeStr})`);
-      } catch (e) {
-        updateSyncUI('offline');
-        if (manual) showToast(e.message || '同步失败');
+      // 2. 电脑网页 / 苹果 PWA
+      document.title = `(${unreadCount}) ${originalTitle}`;
+      if (navigator.setAppBadge) navigator.setAppBadge(unreadCount).catch(() => {});
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(sender + " 🦋", { body: text, icon: "./icon.png" });
       }
     }
 
-    // 精准定向微信推送：targetRole 为 'lei'（通知小雷）或 'jie'（通知小杰）
-    function sendWeChatNotify(targetRole, title, content) {
-      const targetToken = targetRole === 'lei' ? state.wxLeiToken : state.wxJieToken;
-      if (!targetToken) return;
-      fetch('https://www.pushplus.plus/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: targetToken, title, content, template: 'html' })
-      }).catch(() => {});
+    function clearNotify() {
+      unreadCount = 0;
+      document.title = originalTitle;
+      if (isAndroidApp) window.AndroidBridge.clearBadge();
+      if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
     }
 
-    // ============== BACKUP EXPORT / IMPORT ==============
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `LEI_SPARK_备份_${formatDateKey(new Date())}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('数据备份已导出');
-      toggleSidebar(false);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") clearNotify();
+    });
+    window.addEventListener("focus", clearNotify);
+
+    // 电脑端开启通知提示条
+    function checkNotifyBar() {
+      if (!isAndroidApp && "Notification" in window && Notification.permission === "default") {
+        document.getElementById("notifyBar").style.display = "block";
+      }
+    }
+    async function enableBrowserNotify() {
+      const res = await Notification.requestPermission();
+      if (res === "granted") {
+        document.getElementById("notifyBar").style.display = "none";
+      }
     }
 
-    function triggerImportBackup() {
-      document.getElementById('importFileInput').click();
+    // 渲染消息
+    function renderAll() {
+      const box = document.getElementById("messages");
+      box.innerHTML = "";
+      historyMsgs.slice(-100).forEach(appendMsgEl);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function handleImportBackup(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    function appendMsgEl(m) {
+      const box = document.getElementById("messages");
+      const isMe = m.sender === myRole;
+      const row = document.createElement("div");
+      row.className = "msg-row " + (isMe ? "me" : "other");
+      const timeStr = new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      row.innerHTML = `
+        <div class="msg-meta">${m.sender} · ${timeStr}</div>
+        <div class="bubble ${m.type === 'spark' ? 'spark-bubble' : ''}"></div>
+      `;
+      row.querySelector(".bubble").textContent = m.text;
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function saveAndShow(m) {
+      if (historyMsgs.some(x => x.id === m.id)) return;
+      historyMsgs.push(m);
+      if (historyMsgs.length > 150) historyMsgs = historyMsgs.slice(-150);
+      localStorage.setItem("lei_history", JSON.stringify(historyMsgs));
+      appendMsgEl(m);
+    }
+
+    // 连接国内直连加密通道 (EMQX WSS)
+    function connectChannel() {
+      if (!myRole || !roomCode) return;
+      if (typeof mqtt === "undefined") {
+        setTimeout(connectChannel, 800);
+        return;
+      }
+      if (mqttClient) { try { mqttClient.end(true); } catch (e) {} }
+
+      const topic = "leispark/private/v1/" + encodeURIComponent(roomCode.trim());
+      setStatus(false, "正在连接专属通道...");
+
+      mqttClient = mqtt.connect("wss://broker.emqx.io:8084/mqtt", {
+        clientId: "ls_" + Math.random().toString(16).slice(2, 10),
+        keepalive: 30,
+        reconnectPeriod: 2000,
+        clean: true
+      });
+
+      mqttClient.on("connect", () => {
+        setStatus(true, `${myRole} 在线 · 专属通道已连接`);
+        mqttClient.subscribe(topic, { qos: 1 });
+      });
+
+      mqttClient.on("reconnect", () => setStatus(false, "网络波动，正在重连..."));
+      mqttClient.on("offline", () => setStatus(false, "等待网络恢复..."));
+
+      mqttClient.on("message", (t, payload) => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed || typeof parsed !== 'object') throw new Error();
-          state = { ...state, ...parsed };
-          saveLocal(true);
-          renderAll();
-          showToast('备份已成功恢复');
-          toggleSidebar(false);
-        } catch (err) {
-          showToast('备份文件格式不正确');
-        }
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    // ============== MONTHLY STATUS LOGIC ==============
-    function getItemStatus(monthDate, item, isDone) {
-      if (isDone) return 'done';
-      const now = new Date();
-      const todayYear = now.getFullYear();
-      const todayMonth = now.getMonth();
-      const todayDay = now.getDate();
-
-      const y = monthDate.getFullYear();
-      const m = monthDate.getMonth();
-
-      if (y < todayYear || (y === todayYear && m < todayMonth)) return 'overdue';
-      if (y > todayYear || (y === todayYear && m > todayMonth)) return 'normal';
-
-      if (todayDay > item.deadline) return 'overdue';
-      if (todayDay >= item.soonStart) return 'soon';
-      return 'normal';
-    }
-
-    function getMonthlyStats(monthDate) {
-      const key = formatMonthKey(monthDate);
-      const rec = state.monthlyRecords[key] || {};
-      const items = getAllMonthlyItems();
-      let total = items.length, done = 0, overdue = 0, soon = 0;
-
-      items.forEach(item => {
-        const isDone = Boolean(rec[item.id] && rec[item.id].done);
-        if (isDone) {
-          done++;
-        } else {
-          const st = getItemStatus(monthDate, item, false);
-          if (st === 'overdue') overdue++;
-          else if (st === 'soon') soon++;
-        }
+          const msg = JSON.parse(payload.toString());
+          if (!msg || !msg.id) return;
+          const isNew = !historyMsgs.some(x => x.id === msg.id);
+          saveAndShow(msg);
+          if (isNew && msg.sender !== myRole) {
+            triggerNotify(msg.sender, msg.text);
+          }
+        } catch (e) {}
       });
-
-      return { total, done, overdue, soon };
     }
 
-    // ============== RENDER NAVIGATION BADGES ==============
-    function renderNavBadges() {
-      const todayKey = formatDateKey(new Date());
-      const todayList = state.dailyTasks[todayKey] || [];
-      const pendingToday = todayList.filter(t => !t.done).length;
-      const historyUnfinished = getUnfinishedHistoryTasks();
-      const overdueCount = historyUnfinished.filter(x => x.isOverdue).length;
-      const historyCount = historyUnfinished.length;
-
-      let dailyBadgeHtml = '';
-      if (overdueCount > 0) {
-        dailyBadgeHtml += `<span class="badge badge-danger">${overdueCount} 超时</span>`;
-      } else if (historyCount > 0) {
-        dailyBadgeHtml += `<span class="badge badge-warn">${historyCount} 遗留</span>`;
-      }
-      if (pendingToday > 0 || !dailyBadgeHtml) {
-        dailyBadgeHtml += `<span class="badge ${pendingToday > 0 ? 'badge-warn' : 'badge-neutral'}">${pendingToday}</span>`;
-      }
-      document.getElementById('navDailyBadge').innerHTML = dailyBadgeHtml;
-
-      const nowMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-      const st = getMonthlyStats(nowMonth);
-      let monthlyHtml = '';
-      if (st.overdue > 0 && st.soon > 0) {
-        monthlyHtml = `<span class="badge badge-danger">${st.overdue}超期</span><span class="badge badge-warn">${st.soon}临近</span>`;
-      } else if (st.overdue > 0) {
-        monthlyHtml = `<span class="badge badge-danger">${st.overdue} 超期</span>`;
-      } else if (st.soon > 0) {
-        monthlyHtml = `<span class="badge badge-warn">${st.soon} 临近截止</span>`;
-      } else if (st.done === st.total) {
-        monthlyHtml = `<span class="badge badge-success">已完成</span>`;
-      } else {
-        monthlyHtml = `<span class="badge badge-neutral">${st.total - st.done}</span>`;
-      }
-      document.getElementById('navMonthlyBadge').innerHTML = monthlyHtml;
-
-      const menuDot = document.getElementById('menuAlertDot');
-      menuDot.className = 'menu-alert-dot';
-      if (st.overdue > 0 || overdueCount > 0) menuDot.classList.add('show');
-      else if (st.soon > 0 || pendingToday > 0 || historyCount > 0) menuDot.classList.add('show', 'warn');
-
-      document.getElementById('navPrinciplesBadge').innerHTML =
-        `<span class="badge badge-neutral">${state.principles.length}</span>`;
+    function setStatus(ok, text) {
+      document.getElementById("statusDot").className = "dot" + (ok ? " ok" : "");
+      document.getElementById("statusText").textContent = text;
     }
 
-    // ============== RENDER DAILY ==============
-    function toggleCalendarExpand() {
-      calendarExpanded = !calendarExpanded;
-      renderDaily();
-    }
-
-    function shiftCalendar(delta) {
-      if (calendarExpanded) {
-        const y = selectedDate.getFullYear();
-        const m = selectedDate.getMonth() + delta;
-        const maxDay = new Date(y, m + 1, 0).getDate();
-        selectedDate = new Date(y, m, Math.min(selectedDate.getDate(), maxDay));
-      } else {
-        selectedDate.setDate(selectedDate.getDate() + delta);
-      }
-      renderDaily();
-    }
-
-    function renderDaily() {
-      document.getElementById('dailyInputCard').style.display = config.role === 'jie' ? 'block' : 'none';
-
-      const y = selectedDate.getFullYear();
-      const m = selectedDate.getMonth() + 1;
-      const d = selectedDate.getDate();
-      document.getElementById('dailyDateLabel').textContent = calendarExpanded ? `${y}年${m}月` : `${y}年${m}月${d}日`;
-
-      const toggleBtn = document.getElementById('calendarToggleBtn');
-      const toggleText = document.getElementById('calendarToggleText');
-      const calWeekdays = document.getElementById('calWeekdays');
-
-      toggleBtn.classList.toggle('expanded', calendarExpanded);
-      toggleText.textContent = calendarExpanded ? '收起' : '月历';
-      calWeekdays.style.display = calendarExpanded ? 'grid' : 'none';
-
-      const todayKey = formatDateKey(new Date());
-      const selectedKey = formatDateKey(selectedDate);
-      let stripHtml = '';
-
-      if (!calendarExpanded) {
-        const dayOfWeek = selectedDate.getDay() || 7;
-        const monday = new Date(selectedDate);
-        monday.setDate(selectedDate.getDate() - (dayOfWeek - 1));
-
-        for (let i = 0; i < 7; i++) {
-          const cur = new Date(monday);
-          cur.setDate(monday.getDate() + i);
-          const key = formatDateKey(cur);
-          const isSelected = key === selectedKey;
-          const isToday = key === todayKey;
-          const hasPending = (state.dailyTasks[key] || []).some(t => !t.done);
-          const isPastPending = hasPending && key < todayKey;
-          stripHtml += `
-            <button class="day-cell ${isSelected ? 'selected' : ''} ${isToday ? 'is-today' : ''}" onclick="selectDateKey('${key}')">
-              <span class="dow">${WEEKDAYS[cur.getDay()]}</span>
-              <span class="dom">${cur.getDate()}</span>
-              ${hasPending ? `<span class="day-dot ${isPastPending ? 'danger' : ''}"></span>` : ''}
-            </button>
-          `;
-        }
-      } else {
-        const firstDay = new Date(y, m - 1, 1);
-        const startOffset = (firstDay.getDay() || 7) - 1;
-        const daysInMonth = new Date(y, m, 0).getDate();
-        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-
-        for (let i = 0; i < totalCells; i++) {
-          const cur = new Date(y, m - 1, 1 - startOffset + i);
-          const key = formatDateKey(cur);
-          const isOtherMonth = cur.getMonth() !== (m - 1);
-          const isSelected = key === selectedKey;
-          const isToday = key === todayKey;
-          const hasPending = (state.dailyTasks[key] || []).some(t => !t.done);
-          const isPastPending = hasPending && key < todayKey;
-          stripHtml += `
-            <button class="day-cell ${isSelected ? 'selected' : ''} ${isToday ? 'is-today' : ''} ${isOtherMonth ? 'other-month' : ''}" onclick="selectDateKey('${key}')">
-              <span class="dom">${cur.getDate()}</span>
-              ${hasPending ? `<span class="day-dot ${isPastPending ? 'danger' : ''}"></span>` : '<span style="height:7px;"></span>'}
-            </button>
-          `;
-        }
-      }
-      document.getElementById('weekStrip').innerHTML = stripHtml;
-
-      const list = state.dailyTasks[selectedKey] || [];
-      const container = document.getElementById('dailyTaskListCard');
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div class="emoji">✨</div>
-            <div class="title">该日期暂无任务记录</div>
-            <div class="desc">${config.role === 'jie' ? '在上方输入内容派发，或展开月历查看历史记录' : '今日暂无待办，可展开月历查看其他日期'}</div>
-          </div>
-        `;
-      } else {
-        container.innerHTML = list.map(t => {
-          const creator = getRoleName(t.createdBy || 'jie');
-          const finisher = getRoleName(t.doneBy || 'lei');
-          const metaHtml = t.done
-            ? `<span class="task-meta-done">✓ ${finisher}完成 · ${escapeHtml(t.doneAt || '')}</span>`
-            : `<span class="badge badge-warn">${escapeHtml(t.deadline || '当日')}</span><span>${creator}派发 · ${escapeHtml(t.createdAt || '')}</span>`;
-
-          return `
-            <div class="task-item ${t.done ? 'done' : ''}">
-              <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleDailyTask('${t.id}', '${selectedKey}')">
-                ${t.done ? '✓' : ''}
-              </div>
-              <div class="task-body">
-                <div class="task-text">${escapeHtml(t.text)}</div>
-                <div class="task-meta">${metaHtml}</div>
-              </div>
-              ${config.role === 'jie' ? `<button class="del-btn" onclick="deleteDailyTask('${t.id}', '${selectedKey}')" title="删除">×</button>` : ''}
-            </div>
-          `;
-        }).join('');
-      }
-
-      renderOverdueDailyCard();
-    }
-
-    function renderOverdueDailyCard() {
-      const card = document.getElementById('overdueDailyCard');
-      const selectedKey = formatDateKey(selectedDate);
-      const unfinished = getUnfinishedHistoryTasks().filter(item => item.dateKey !== selectedKey);
-
-      if (unfinished.length === 0) {
-        card.style.display = 'none';
-        card.innerHTML = '';
+    function publishMsg(text, type = "text") {
+      if (!mqttClient || !mqttClient.connected) {
+        alert("通道正在重连，请稍等 1 秒再发哦 🦋");
         return;
       }
-
-      card.style.display = 'block';
-
-      card.innerHTML = `
-        <div class="overdue-header">
-          <div class="overdue-title">
-            <span class="overdue-pulse"></span>
-            <span>往期未完成 / 已超时提醒</span>
-          </div>
-        </div>
-        ${unfinished.map(({ dateKey, task, isOverdue, overdueDays, daysAgo }) => {
-          const creator = getRoleName(task.createdBy || 'jie');
-          const statusBadge = isOverdue
-            ? `<span class="badge badge-danger-solid">已超时 ${overdueDays}天</span>`
-            : `<span class="badge badge-warn">往期未完成 · ${escapeHtml(task.deadline || '不限期')}</span>`;
-          const dateHint = `${dateKey.slice(5)}（${daysAgo}天前）`;
-          return `
-            <div class="task-item overdue-item">
-              <div class="task-check" onclick="toggleDailyTask('${task.id}', '${dateKey}')" title="点击打勾完成"></div>
-              <div class="task-body">
-                <div class="task-text">${escapeHtml(task.text)}</div>
-                <div class="task-meta">
-                  ${statusBadge}
-                  <span>派发于 ${escapeHtml(dateHint)} · ${creator}</span>
-                </div>
-              </div>
-              ${config.role === 'jie' ? `<button class="del-btn" onclick="deleteDailyTask('${task.id}', '${dateKey}')" title="删除">×</button>` : ''}
-            </div>
-          `;
-        }).join('')}
-      `;
+      const topic = "leispark/private/v1/" + encodeURIComponent(roomCode.trim());
+      const msg = {
+        id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        sender: myRole,
+        text: text,
+        type: type,
+        ts: Date.now()
+      };
+      mqttClient.publish(topic, JSON.stringify(msg), { qos: 1, retain: true });
+      saveAndShow(msg);
     }
 
-    function jumpToToday() { selectedDate = new Date(); renderDaily(); }
-    function selectDateKey(key) {
-      const [y, m, d] = key.split('-').map(Number);
-      selectedDate = new Date(y, m - 1, d);
-      renderDaily();
-    }
-    function selectDeadline(btn) {
-      document.querySelectorAll('[data-deadline]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      selectedDeadline = btn.dataset.deadline;
-    }
-    function appendPrefix(prefix) {
-      const input = document.getElementById('dailyTaskInput');
-      if (!input.value.startsWith(prefix)) input.value = prefix + input.value;
-      input.focus();
-    }
-    function addDailyTask() {
-      const input = document.getElementById('dailyTaskInput');
-      const text = input.value.trim();
-      if (!text) return;
-      const key = formatDateKey(selectedDate);
-      const nowStr = formatTimeNow();
-      if (!state.dailyTasks[key]) state.dailyTasks[key] = [];
-      state.dailyTasks[key].unshift({
-        id: 't_' + Date.now(),
-        text,
-        deadline: selectedDeadline,
-        done: false,
-        createdAt: nowStr,
-        createdBy: config.role,
-        doneAt: '',
-        doneBy: ''
-      });
-      input.value = '';
-      playDispatchSound();
-      saveLocal();
-      renderAll();
-      showToast('任务已派发');
-      // 小杰派发新任务 -> 微信卡片外面直接显示具体任务名
-      sendWeChatNotify(
-        'lei',
-        formatNotifyTitle('新任务：', text),
-        `<b>任务内容：</b>${escapeHtml(text)}<br/><b>截止要求：</b>${escapeHtml(selectedDeadline)}<br/><b>派发时间：</b>${nowStr}`
-      );
-    }
-    function toggleDailyTask(id, dateKey) {
-      const key = dateKey || formatDateKey(selectedDate);
-      const item = (state.dailyTasks[key] || []).find(t => t.id === id);
-      if (!item) return;
-      item.done = !item.done;
-      item.doneAt = item.done ? formatTimeNow() : '';
-      item.doneBy = item.done ? config.role : '';
-      if (item.done) playCompleteSound();
-      else playUncheckSound();
-      saveLocal();
-      renderAll();
-      if (item.done) {
-        if (dateKey && dateKey !== formatDateKey(selectedDate)) {
-          showToast('往期任务已完成，已从提醒移除');
-        }
-        // 小雷完成任务 -> 微信卡片外面直接显示具体任务名
-        if (config.role === 'lei') {
-          sendWeChatNotify(
-            'jie',
-            formatNotifyTitle('已完成：', item.text),
-            `<b>完成任务：</b>${escapeHtml(item.text)}<br/><b>执行人：</b>小雷<br/><b>完成时间：</b>${item.doneAt}`
-          );
-        }
-      }
-    }
-    function deleteDailyTask(id, dateKey) {
-      const key = dateKey || formatDateKey(selectedDate);
-      state.dailyTasks[key] = (state.dailyTasks[key] || []).filter(t => t.id !== id);
-      saveLocal();
-      renderAll();
-    }
-
-    // ============== RENDER MONTHLY ==============
-    function buildMonthlyItemHtml(item, rec, inlineTime = '') {
-      const r = rec[item.id];
-      const isDone = Boolean(r && r.done);
-      const status = getItemStatus(selectedMonth, item, isDone);
-
-      let cls = '';
-      let rightTag = '';
-      if (status === 'done') {
-        cls = 'is-done';
-        rightTag = `<span class="status-tag done">✓ ${r.doneAt || ''}</span>`;
-      } else if (status === 'overdue') {
-        cls = 'is-overdue';
-        rightTag = `<span class="status-tag overdue">已超期</span>`;
-      } else if (status === 'soon') {
-        cls = 'is-soon';
-        rightTag = `<span class="status-tag soon">临近截止</span>`;
-      }
-
-      const timeBadgeHtml = inlineTime ? `<span class="m-inline-time">${escapeHtml(inlineTime)}</span>` : '';
-
-      return `
-        <div class="m-task ${cls}" onclick="toggleMonthlyItem('${item.id}', '${escapeHtml(item.title)}')">
-          <div class="m-task-left">
-            <div class="task-check ${isDone ? 'checked' : ''}" style="${status==='overdue'?'border-color:#ef4444':''}">
-              ${isDone ? '✓' : ''}
-            </div>
-            ${timeBadgeHtml}
-            <div class="m-task-text-wrap">
-              <div class="m-task-title">${escapeHtml(item.title)}</div>
-              ${item.note ? `<div class="m-task-note">${escapeHtml(item.note)}</div>` : ''}
-            </div>
-          </div>
-          ${rightTag}
-        </div>
-      `;
-    }
-
-    function renderMonthly() {
-      const y = selectedMonth.getFullYear();
-      const m = selectedMonth.getMonth() + 1;
-      document.getElementById('monthLabel').textContent = `${y}年 ${m}月`;
-
-      const stats = getMonthlyStats(selectedMonth);
-      const pct = stats.total ? Math.round((stats.done / stats.total) * 100) : 0;
-      document.getElementById('monthProgressFill').style.width = `${pct}%`;
-      document.getElementById('monthProgressText').textContent = `${stats.done} / ${stats.total}`;
-
-      const key = formatMonthKey(selectedMonth);
-      const rec = state.monthlyRecords[key] || {};
-
-      let tbodyHtml = '';
-      MONTHLY_GROUPS.forEach((group, gIdx) => {
-        const span = group.socialRows.length;
-        group.socialRows.forEach((row, rIdx) => {
-          const isFirst = rIdx === 0;
-          const trClass = (gIdx > 0 && isFirst) ? 'group-divider' : '';
-          const socialListHtml = `<div class="cell-task-list">${row.items.map(it => buildMonthlyItemHtml(it, rec)).join('')}</div>`;
-          const taxListHtml = group.taxItems.length
-            ? `<div class="cell-task-list">${group.taxItems.map(it => buildMonthlyItemHtml(it, rec)).join('')}</div>`
-            : `<span class="dash-empty">—</span>`;
-
-          tbodyHtml += `
-            <tr class="${trClass}">
-              ${isFirst ? `<td class="node-cell" rowspan="${span}">${group.nodeTitle}<span class="node-sub">${group.nodeSub}</span></td>` : ''}
-              <td class="time-cell">${row.time}</td>
-              <td>${socialListHtml}</td>
-              ${isFirst ? `<td rowspan="${span}">${taxListHtml}</td>` : ''}
-            </tr>
-          `;
-        });
-      });
-
-      document.getElementById('monthlyDesktopTable').innerHTML = `
-        <table class="monthly-table">
-          <thead>
-            <tr>
-              <th class="col-node">节点</th>
-              <th class="col-time">具体时间</th>
-              <th class="col-social"><span class="col-dot social"></span>社保</th>
-              <th class="col-tax"><span class="col-dot tax"></span>纳税</th>
-            </tr>
-          </thead>
-          <tbody>${tbodyHtml}</tbody>
-        </table>
-      `;
-
-      const prevSocialItems = [];
-      MONTHLY_GROUPS[0].socialRows.forEach(r => {
-        r.items.forEach(it => prevSocialItems.push({ ...it, shortTime: r.shortTime }));
-      });
-      const currSocialItems = [];
-      MONTHLY_GROUPS[1].socialRows.forEach(r => {
-        r.items.forEach(it => currSocialItems.push({ ...it, shortTime: r.shortTime }));
-      });
-      const allSocial = [...prevSocialItems, ...currSocialItems];
-      const socialDone = allSocial.filter(it => rec[it.id] && rec[it.id].done).length;
-
-      const allTax = MONTHLY_GROUPS[0].taxItems;
-      const taxDone = allTax.filter(it => rec[it.id] && rec[it.id].done).length;
-
-      document.getElementById('monthlyMobileCards').innerHTML = `
-        <div class="sector-card">
-          <div class="sector-card-header social">
-            <div class="sector-card-title social"><span class="col-dot social"></span>社保板块</div>
-            <span class="sector-card-count">${socialDone} / ${allSocial.length}</span>
-          </div>
-          <div class="sector-card-body">
-            ${prevSocialItems.map(it => buildMonthlyItemHtml(it, rec, it.shortTime)).join('')}
-            <div class="m-subtle-divider">本月业务</div>
-            ${currSocialItems.map(it => buildMonthlyItemHtml(it, rec, it.shortTime)).join('')}
-          </div>
-        </div>
-
-        <div class="sector-card">
-          <div class="sector-card-header tax">
-            <div class="sector-card-title tax"><span class="col-dot tax"></span>纳税板块</div>
-            <span class="sector-card-count">${taxDone} / ${allTax.length}</span>
-          </div>
-          <div class="sector-card-body">
-            ${allTax.map(it => buildMonthlyItemHtml(it, rec, it.shortTime)).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    function shiftMonth(delta) {
-      selectedMonth = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() + delta, 1);
-      renderMonthly();
-    }
-    function jumpToThisMonth() {
-      const now = new Date();
-      selectedMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      renderMonthly();
-    }
-    function toggleMonthlyItem(itemId, title) {
-      const key = formatMonthKey(selectedMonth);
-      if (!state.monthlyRecords[key]) state.monthlyRecords[key] = {};
-      const cur = state.monthlyRecords[key][itemId];
-      if (cur && cur.done) {
-        delete state.monthlyRecords[key][itemId];
-        playUncheckSound();
-      } else {
-        const doneTime = formatTimeNow();
-        state.monthlyRecords[key][itemId] = { done: true, doneAt: doneTime };
-        playCompleteSound();
-        // 小雷完成月度固定任务 -> 微信卡片外面直接显示具体任务名
-        if (config.role === 'lei') {
-          sendWeChatNotify(
-            'jie',
-            formatNotifyTitle('月度完成：', title),
-            `<b>月度任务：</b>${escapeHtml(title)}<br/><b>所属月份：</b>${key}<br/><b>完成时间：</b>${doneTime}`
-          );
-        }
-      }
-      saveLocal();
-      renderAll();
-    }
-
-    // ============== RENDER PRINCIPLES ==============
-    function renderPrinciples() {
-      document.getElementById('principleCountBadge').textContent = `${state.principles.length} 条`;
-      document.getElementById('principlesList').innerHTML = state.principles.map((p, idx) => `
-        <div class="principle-item">
-          <span class="principle-num">${idx + 1}</span>
-          <span class="principle-text">${escapeHtml(p)}</span>
-          <button class="del-btn" onclick="deletePrinciple(${idx})" title="删除">×</button>
-        </div>
-      `).join('');
-    }
-    function addPrinciple() {
-      const input = document.getElementById('principleInput');
+    function sendText() {
+      const input = document.getElementById("msgInput");
       const val = input.value.trim();
       if (!val) return;
-      state.principles.push(val);
-      input.value = '';
-      playDispatchSound();
-      saveLocal();
-      renderAll();
-      showToast('已添加核心原则');
-    }
-    function deletePrinciple(idx) {
-      state.principles.splice(idx, 1);
-      saveLocal();
-      renderAll();
+      publishMsg(val, "text");
+      input.value = "";
+      input.focus();
     }
 
-    // ============== SHEET LINK ==============
-    function renderSheetBtn() {
-      const bound = Boolean(state.sheetUrl);
-      document.getElementById('sheetBindDot').className = 'bind-dot ' + (bound ? '' : 'unbound');
-    }
-    function handleSheetClick() {
-      if (state.sheetUrl) window.open(state.sheetUrl, '_blank', 'noopener');
-      else openSheetModal();
-    }
-    function openSheetModal() {
-      document.getElementById('sheetUrlInput').value = state.sheetUrl || '';
-      document.getElementById('sheetModal').classList.add('open');
-    }
-    function closeSheetModal() { document.getElementById('sheetModal').classList.remove('open'); }
-    function saveSheetUrl() {
-      const url = document.getElementById('sheetUrlInput').value.trim();
-      if (url && !/^https?:\/\//i.test(url)) return showToast('请输入以 http:// 或 https:// 开头的链接');
-      state.sheetUrl = url;
-      saveLocal();
-      renderSheetBtn();
-      closeSheetModal();
-      showToast(url ? '汇总表链接已绑定' : '已清除绑定');
-    }
-    function clearSheetUrl() {
-      state.sheetUrl = '';
-      saveLocal();
-      renderSheetBtn();
-      closeSheetModal();
-      showToast('已清除绑定');
+    function sendSpark() {
+      publishMsg("🦋 给你发来了一朵专属蝴蝶火花 ✨", "spark");
     }
 
-    // ============== NAVIGATION & MODALS ==============
-    function switchTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.nav-item').forEach(el => {
-        el.classList.toggle('active', el.dataset.tab === tab);
-      });
-      ['daily', 'monthly', 'principles'].forEach(t => {
-        document.getElementById(`view-${t}`).style.display = t === tab ? 'block' : 'none';
-      });
-      const titles = { daily: '每日任务', monthly: '月度固定任务', principles: '核心原则' };
-      document.getElementById('topbarTitle').textContent = titles[tab];
-      toggleSidebar(false);
-    }
-
-    function toggleSidebar(open) {
-      document.getElementById('sidebar').classList.toggle('open', open);
-      document.getElementById('sidebarOverlay').classList.toggle('open', open);
-    }
-
-    function setRole(role, silent = false) {
-      config.role = role;
-      saveConfig();
-      document.getElementById('roleJie').classList.toggle('active', role === 'jie');
-      document.getElementById('roleLei').classList.toggle('active', role === 'lei');
-      renderDaily();
-      if (!silent) showToast(role === 'jie' ? '已切换至：小杰端' : '已切换至：小雷端');
-    }
-
-    function openSyncModal() {
-      document.getElementById('ghTokenInput').value = config.ghToken || '';
-      document.getElementById('ghGistInput').value = config.ghGistId || '';
-      document.getElementById('wxJieTokenInput').value = state.wxJieToken || '';
-      document.getElementById('wxLeiTokenInput').value = state.wxLeiToken || '';
-      updateSyncUI(config.ghToken && config.ghGistId ? 'synced' : 'offline');
-      document.getElementById('syncModal').classList.add('open');
-      toggleSidebar(false);
-    }
-    function closeSyncModal() { document.getElementById('syncModal').classList.remove('open'); }
-    function saveSyncSettings() {
-      config.ghToken = document.getElementById('ghTokenInput').value.trim();
-      config.ghGistId = document.getElementById('ghGistInput').value.trim();
-      const newJieWx = document.getElementById('wxJieTokenInput').value.trim();
-      const newLeiWx = document.getElementById('wxLeiTokenInput').value.trim();
-
-      const wxChanged = (newJieWx !== (state.wxJieToken || '')) || (newLeiWx !== (state.wxLeiToken || ''));
-      state.wxJieToken = newJieWx;
-      state.wxLeiToken = newLeiWx;
-
-      saveConfig();
-      closeSyncModal();
-
-      if (config.ghToken && config.ghGistId) {
-        if (wxChanged) {
-          saveLocal(true);
-          showToast('配置已保存并同步至云端');
-        } else {
-          pullFromGist(true);
-        }
-      } else {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        showToast('配置已保存');
-      }
-    }
-
-    // ============== INIT & AUTO-WAKE SYNC ==============
-    function renderAll() {
-      renderNavBadges();
-      renderSheetBtn();
-      renderDaily();
-      renderMonthly();
-      renderPrinciples();
-    }
-
-    loadLocal();
-    setRole(config.role || 'jie', true);
-    updateSyncUI(config.ghToken && config.ghGistId ? 'synced' : 'offline');
-    renderAll();
-
-    if (config.ghToken && config.ghGistId) {
-      pullFromGist(false);
-      setInterval(() => {
-        if (document.visibilityState === 'visible') pullFromGist(false);
-      }, 15000);
-    }
-
-    // 切回微信网页时立刻拉取一次最新数据（防微信后台挂起不刷新）
-    function wakeSync() {
-      if (config.ghToken && config.ghGistId && Date.now() - lastPullTs > 3000) {
-        pullFromGist(false);
-      }
-    }
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') wakeSync();
+    document.getElementById("msgInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendText();
     });
-    window.addEventListener('focus', wakeSync);
+
+    // 设置弹窗控制
+    function pickRole(r) {
+      tempRole = r;
+      document.getElementById("roleJie").classList.toggle("active", r === "小杰");
+      document.getElementById("roleLei").classList.toggle("active", r === "小雷");
+    }
+
+    function openSettings() {
+      pickRole(myRole || "小杰");
+      document.getElementById("roomInput").value = roomCode || "";
+      document.getElementById("setupModal").classList.add("show");
+    }
+
+    function saveSettings() {
+      const code = document.getElementById("roomInput").value.trim();
+      if (!code) { alert("请输入两人的专属暗号哦 🦋"); return; }
+      myRole = tempRole;
+      roomCode = code;
+      localStorage.setItem("lei_role", myRole);
+      localStorage.setItem("lei_room", roomCode);
+      document.getElementById("setupModal").classList.remove("show");
+      renderAll();
+      connectChannel();
+    }
+
+    // 启动
+    window.addEventListener("load", () => {
+      checkNotifyBar();
+      if (!myRole || !roomCode) {
+        openSettings();
+      } else {
+        renderAll();
+        connectChannel();
+      }
+    });
   </script>
 </body>
 </html>
