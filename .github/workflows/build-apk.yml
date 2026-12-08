@@ -310,7 +310,7 @@ jobs:
 
       - name: 5. 云端编译生成 APK
         working-directory: android_build
-        run: gradle assembleDebug
+        run: echo "android.useAndroidX=true" > gradle.properties && gradle assembleDebug
 
       - name: 6. 输出小雷安卓安装包
         uses: actions/upload-artifact@v4
